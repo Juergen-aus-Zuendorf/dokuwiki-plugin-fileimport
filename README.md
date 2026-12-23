@@ -1,387 +1,40 @@
 # DokuWiki FileImport Plugin
 
-The **[fileimport plugin](https://www.dokuwiki.org/plugin:fileimport)**  importing ZIP files as wiki pages and media files.
+The **[fileimport plugin](https://www.dokuwiki.org/plugin:fileimport)** imports the contents of a ZIP archive into DokuWiki as wiki pages and media files.
 
-## Requirements
-
-* DokuWiki 2025-05-14b "Librarian" or a compatible version
-* PHP with the ZIP extension enabled (`ZipArchive`)
-* Write permissions for the DokuWiki data directory
+The archive is analyzed first. FileImport displays a preview of the detected entries, allowing the user to select which pages and media files should be imported. The selected entries are imported into a target namespace while preserving the directory structure contained in the ZIP archive.
 
 ## Features
 
-The plugin imports content from a ZIP file into a specified DokuWiki namespace.
+- Import wiki pages and media files from a ZIP archive
+- Preview detected files before importing
+- Select or deselect individual entries, or all entries
+- Display ZIP source paths, DokuWiki target IDs, planned actions, statuses, and modification dates
+- Detect existing pages and media files
+- Filter existing entries by modification date
+- Save wiki pages using DokuWiki's `saveWikiText()` function
+- Save media files using DokuWiki's `media_save()` function
+- Preserve the ZIP directory structure
+- Ignore common operating-system files and macOS metadata
+- Adjust absolute wiki links, Include Plugin references, and configured media-link syntax to the target namespace
+- Display an import summary and detailed error messages
 
-Supported features include:
+## Requirements
 
-* Wiki pages from `.txt` files
-* Media files and other supported file types
-* Subdirectories within the ZIP archive
-* Preview before importing
-* Selection of individual files
-* Select all / deselect all files
-* Display of source and destination
-* Display of file type
-* Display of existing file status
-* Creation of a "New Version" when pages or media files already exist
-* Filter by modification date
-* Adjustment of absolute wiki links to the new namespace
-* Adjustment of Include plugin references
-* Adjustment of media IDs within a configurable syntax
-* Detailed error messages after importing
-* Automatic filtering of typical operating system files
+- DokuWiki 2025-05-14b "Librarian" or a compatible version
+- PHP with the ZIP extension enabled (`ZipArchive`)
+- Write permissions for the DokuWiki data directory, including `data/meta/fileimport/`
+- Permission to create or edit the target wiki pages and media files
+
+The PHP `ZipArchive` class must be available. Without it, ZIP archives cannot be analyzed or imported.
 
 ## Installation
 
-Copy the plugin directory to:
+Install the plugin in:
 
 ```text
 lib/plugins/fileimport/
 ```
-
-The plugin should then appear in the DokuWiki administration area under the installed plugins.
-
-If changes to the configuration files are not immediately visible, it may be necessary to uninstall and reinstall the plugin so that DokuWiki reloads the plugin metadata.
-
-## Usage
-
-The plugin can be opened via the FileImport page.
-
-First, select a ZIP file. A preview is then generated.
-
-The preview displays the detected files, including:
-
-* Selection
-* Type
-* Source
-* Destination
-* Action
-* Status
-* Modification date or existing file
-
-Individual files can then be selected or deselected.
-
-Click **Start Import** to perform the actual import.
-
-## ZIP Structure
-
-The first directory inside the ZIP archive becomes the first namespace of the import.
-
-Example:
-
-```text
-Anleitungen/
-├── anleitungen-dos.txt
-├── Maschine1.txt
-└── Drehmaschine/
-    └── Anleitung.txt
-```
-
-For a target namespace of:
-
-```text
-technik:import:2026
-```
-
-the following namespaces are created:
-
-```text
-technik:import:2026:Anleitungen:anleitungen-dos
-technik:import:2026:Anleitungen:Maschine1
-technik:import:2026:Anleitungen:Drehmaschine:Anleitung
-```
-
-The first directory level of the ZIP archive is not added as an additional directory level. Instead, it is used as the first import namespace.
-
-## Wiki Pages
-
-Files with the extension:
-
-```text
-.txt
-```
-
-are imported as wiki pages.
-
-Example:
-
-```text
-Anleitungen/Maschine1.txt
-```
-
-becomes:
-
-```text
-technik:import:2026:Anleitungen:Maschine1
-```
-
-## Media Files
-
-All files that are not recognized as `.txt` files are treated as media files.
-
-The plugin uses DokuWiki to determine the file extension and MIME type and then passes the file to `media_save()`.
-
-This ensures that the standard DokuWiki rules for media files are applied.
-
-## Automatic File Filtering
-
-Certain files are automatically ignored during ZIP analysis.
-
-These include typical system and metadata files:
-
-```text
-desktop.ini
-Thumbs.db
-ehthumbs.db
-.DS_Store
-```
-
-macOS metadata files such as:
-
-```text
-._file.pdf
-```
-
-are also ignored.
-
-The entire directory:
-
-```text
-__MACOSX/
-```
-
-is ignored as well.
-
-These files therefore do not appear in the preview and do not generate import errors.
-
-## Adjusting Wiki Links
-
-During import, absolute wiki links are adjusted to the new target namespace.
-
-Example:
-
-```text
-[[technik:maschinen:drehmaschine]]
-```
-
-with the target namespace:
-
-```text
-technik:import:2026
-```
-
-becomes:
-
-```text
-[[technik:import:2026:technik:maschinen:drehmaschine]]
-```
-
-The notation with a leading colon is also supported:
-
-```text
-[[:technik:maschinen:drehmaschine]]
-```
-
-Relative links, however, are not modified.
-
-For example, the following links remain unchanged:
-
-```text
-[[drehmaschine]]
-[[.:drehmaschine]]
-[[..:maschinen:drehmaschine]]
-```
-
-This ensures that local and relative references are preserved.
-
-## Include Plugin
-
-References used by the DokuWiki Include plugin are also adjusted.
-
-For example, the following syntax is supported:
-
-```text
-{{page>technik:foo}}
-{{page>:technik:foo}}
-{{section>technik:foo}}
-{{section>:technik:foo}}
-```
-
-Options are preserved:
-
-```text
-{{page>technik:foo&noheader}}
-{{section>technik:foo#abschnitt}}
-```
-
-Relative references are not modified.
-
-## Media Link Syntax
-
-The syntax used for media links can be defined through the DokuWiki configuration.
-
-Default value:
-
-```text
-<wrap de>{{...}}</wrap>
-```
-
-The placeholder:
-
-```text
-...
-```
-
-represents the media ID.
-
-Example:
-
-```text
-<wrap de>{{technik:maschinen:drehmaschine.jpg}}</wrap>
-```
-
-is adjusted to the corresponding target namespace during import.
-
-The setting can be found in the DokuWiki Configuration Manager under:
-
-```text
-plugin»fileimport»media_link_syntax
-```
-
-Example:
-
-```text
-<wrap de>{{...}}</wrap>
-```
-
-Media IDs outside this configured syntax are not modified.
-
-## Date Filter
-
-The preview allows you to specify a date. Files can then be deselected based on this date.
-
-Files whose existing timestamp is later than the specified date are automatically deselected.
-
-The displayed timestamp refers to the existing file in the DokuWiki file system.
-
-## Error Handling
-
-Errors are recorded individually during the import process.
-
-The following information is stored for each error:
-
-* Type
-* Source file within the ZIP archive
-* Target page or target media ID
-* Specific error message
-
-Example:
-
-```text
-FileImport Error [Media]:
-playground/david/bild.jpg
-→ en:playground:david:bild.jpg
-–
-Upload denied. This file extension is not allowed.
-```
-
-A summary is also displayed after the import:
-
-```text
-Import completed with 1 error(s).
-1 page(s) and 0 media file(s) were imported.
-```
-
-The complete result data is stored under the corresponding import ID:
-
-```text
-data/meta/fileimport/<import-id>/result.json
-```
-
-## Import Result
-
-The result contains, among other things:
-
-```json
-{
-    "success": false,
-    "count": 1,
-    "pages": 1,
-    "media": 0,
-    "skipped": 0,
-    "errors": 1,
-    "error_list": [
-        {
-            "type": "Media",
-            "source": "bilder/bild.jpg",
-            "target": "ziel:bilder:bild.jpg",
-            "error": "Upload denied. This file extension is not allowed."
-        }
-    ]
-}
-```
-
-This makes it possible to identify which files caused errors at a later time.
-
-## Import Data
-
-Temporary data for an ongoing import is stored under:
-
-```text
-data/meta/fileimport/<import-id>/
-```
-
-This directory contains, in particular:
-
-```text
-import.zip
-preview.json
-result.json
-```
-
-`preview.json` contains the data for the import preview.
-
-`result.json` contains the result of the completed import, including the error list.
-
-## Supported File Extensions
-
-Allowed file extensions are defined through the plugin configuration.
-
-Default values:
-
-```text
-txt,md,pdf,jpg,jpeg,png,gif,docx,xlsx
-```
-
-The configuration can be found under:
-
-```text
-plugin»fileimport»extensions
-```
-
-## Configuration
-
-Important settings:
-
-| Setting             | Description                                      |
-| ------------------- | ------------------------------------------------ |
-| `maxfilesize`       | Maximum ZIP file size                            |
-| `batchsize`         | Batch size for processing steps                  |
-| `extensions`        | Allowed file extensions                          |
-| `media_link_syntax` | Syntax within which media IDs are adjusted       |
-
-Example:
-
-```php
-$conf['maxfilesize'] = 1024 * 1024 * 1024;
-$conf['batchsize']   = 25;
-$conf['extensions']  = 'txt,md,pdf,jpg,jpeg,png,gif,docx,xlsx';
-
-$conf['media_link_syntax'] =
-    '<wrap de>{{...}}</wrap>';
-```
-
-## Plugin Files
 
 The main plugin files are:
 
@@ -390,19 +43,308 @@ fileimport/
 ├── action.php
 ├── syntax.php
 ├── zipreader.php
-├── plugin.info.txt
+├── scripts/
+│   └── script.js
 ├── conf/
 │   ├── default.php
 │   └── metadata.php
 ├── lang/
 │   └── de/
 │       └── settings.php
-└── scripts/
-    └── script.js
+└── plugin.info.txt
 ```
+
+## Usage
+
+### Opening FileImport
+
+Use the following syntax on a wiki page:
+
+```text
+{{fileimport}}
+```
+
+An optional target namespace can be specified:
+
+```text
+{{fileimport namespace=abteilungen:ks:anleitungen}}
+```
+
+If `namespace` is omitted, the namespace of the current wiki page is used.
+
+### Upload and preview
+
+1. Select the ZIP archive.
+2. Specify the target namespace and the behavior for entries that already exist, as offered by the interface.
+3. Start the preview.
+4. Review the detected pages and media files.
+5. Select the entries to be imported.
+6. Click **Start import**.
+
+The preview includes, among other things:
+
+- a selection checkbox for each entry
+- entry type (wiki page or media file)
+- path inside the ZIP archive
+- target page ID or media ID
+- planned action and status
+- modification date of an existing entry
+
+Only entries selected when **Start import** is clicked are processed.
+
+## ZIP archive structure
+
+FileImport expects the archive to contain a top-level directory. This first directory is used as the root of the import. Subdirectories below it are converted into DokuWiki namespaces.
+
+Example ZIP structure:
+
+```text
+Anleitungen/
+├── anleitungen-dos.txt
+├── datumuhrzeit-dos.txt
+└── Unterordner/
+    └── trommelabgleich-dos.txt
+```
+
+If the target namespace is:
+
+```text
+technik:import:2026
+```
+
+the resulting wiki page IDs are:
+
+```text
+technik:import:2026:Anleitungen:anleitungen-dos
+technik:import:2026:Anleitungen:datumuhrzeit-dos
+technik:import:2026:Anleitungen:unterordner:trommelabgleich-dos
+```
+
+The `.txt` extension is removed when a ZIP entry is converted into a wiki page ID. The same directory mapping is applied to media files, whose file extensions are retained.
+
+## Wiki pages
+
+Files with the `.txt` extension are imported as DokuWiki wiki pages. For example, `Anleitungen/installation.txt` becomes a page below the target namespace and the ZIP archive's top-level directory.
+
+Wiki pages are saved using DokuWiki's `saveWikiText()` function.
+
+## Media files
+
+Files other than `.txt` files are treated as media-file candidates.
+
+Media files are imported using DokuWiki's `media_save()` function. DokuWiki's normal media checks and permissions are therefore applied. The file extension must be permitted by the DokuWiki configuration; FileImport does not bypass DokuWiki's restrictions.
+
+The media ID is derived from the target namespace and the relative path inside the ZIP archive. The original file extension is retained.
+
+## Existing pages and media files
+
+During preview, FileImport checks whether each target page or media file already exists. The preview indicates whether an entry is new or already present and displays the planned action according to the selected overwrite behavior.
+
+For existing entries, the modification date of the current wiki page or media file is displayed. Where supported by the preview, the target can be opened directly in a new browser tab.
+
+## Date filter
+
+The preview provides the **Deselect changes up to** date filter.
+
+Enter a date and click **Apply** to deselect existing entries whose modification date is on or after the specified date. New entries without an existing modification date remain selected.
+
+The date filter only changes the current selection in the preview. It does not modify or delete files in the wiki.
+
+## Automatic file filtering
+
+FileImport automatically ignores common operating-system files and metadata that should not be imported:
+
+- `desktop.ini`
+- `Thumbs.db`
+- `ehthumbs.db`
+- `.DS_Store`
+- files whose names start with `._`
+- the `__MACOSX` directory and all its contents
+
+These entries are excluded during ZIP analysis and do not appear in the import preview.
+
+## Wiki link adjustment
+
+When importing pages into a different namespace, absolute wiki links may need to be adjusted to point to the corresponding pages in the new location.
+
+For example, if the target namespace is:
+
+```text
+nl:redaktionssystem
+```
+
+this link:
+
+```text
+[[redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung]]
+```
+
+is changed to:
+
+```text
+[[nl:redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung]]
+```
+
+The final component of the target namespace is recognized to prevent it from being added twice.
+
+A link that already contains the complete target namespace is left unchanged. Relative links without a namespace separator, links using `.:` or `..:`, and external links such as `http:`, `https:`, `mailto:`, and `ftp:` are not adjusted.
+
+A leading colon indicating an absolute DokuWiki link is preserved. Alternative link text is also preserved:
+
+```text
+[[redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung|Operating instructions]]
+```
+
+## Include Plugin
+
+FileImport also adjusts references made with the DokuWiki Include Plugin:
+
+```text
+{{page>redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung}}
+{{section>redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung}}
+```
+
+With the target namespace `nl:redaktionssystem`, the references become:
+
+```text
+{{page>nl:redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung}}
+{{section>nl:redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung}}
+```
+
+References that already contain the complete target namespace are left unchanged. Relative references are not adjusted.
+
+## Configurable media-link syntax
+
+FileImport can also adjust media IDs inside a configurable syntax pattern.
+
+The configuration option is:
+
+```text
+media_link_syntax
+```
+
+The placeholder `...` represents the media ID. Example configuration:
+
+```text
+<wrap de>{{...}}</wrap>
+```
+
+If an imported page contains:
+
+```text
+<wrap de>{{redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung.pdf}}</wrap>
+```
+
+and the target namespace is `nl:redaktionssystem`, the media ID is adjusted to:
+
+```text
+<wrap de>{{nl:redaktionssystem:ccms:infprod:tbl:original-betriebsanleitung.pdf}}</wrap>
+```
+
+Media IDs that already contain the complete target namespace are not modified. Relative media references are also left unchanged.
+
+The configured pattern must contain the `...` placeholder. The text before and after the placeholder defines the syntax in which media IDs are adjusted.
+
+## Import process
+
+When the import is started, FileImport:
+
+1. Loads the saved preview and uploaded ZIP archive.
+2. Processes only the entries selected by the user.
+3. Reads each selected entry from the ZIP archive.
+4. Adjusts links in wiki-page content where applicable.
+5. Saves wiki pages using `saveWikiText()`.
+6. Saves media files using `media_save()`.
+7. Records successful imports, skipped entries, and errors.
+
+## Import result and error handling
+
+After processing, FileImport displays a summary containing:
+
+- number of imported wiki pages
+- number of imported media files
+- number of skipped entries
+- number of errors
+
+If an error occurs, the report also identifies the source path inside the ZIP archive, the target page or media ID, and the error message.
+
+A media file may be rejected by DokuWiki, for example, if its extension is not permitted by the DokuWiki configuration.
+
+## Temporary import data
+
+During an import, FileImport stores temporary data below:
+
+```text
+data/meta/fileimport/<Import-ID>/
+```
+
+The directory contains, among other things:
+
+```text
+import.zip
+preview.json
+result.json
+```
+
+- `import.zip` is the uploaded archive used for the import.
+- `preview.json` contains the results of the ZIP analysis.
+- `result.json` contains the result of the import process.
+
+These files keep the preview and import process associated with the same uploaded archive.
+
+## Configuration
+
+The plugin's configuration options are provided through the DokuWiki Configuration Manager.
+
+The default configuration includes:
+
+| Option | Default value | Description |
+|---|---:|---|
+| `maxfilesize` | `1073741824` (1 GB) | Maximum ZIP upload size in bytes |
+| `batchsize` | `25` | Number of entries processed per batch, where applicable |
+| `extensions` | `txt,md,pdf,jpg,jpeg,png,gif,docx,xlsx` | Configured file-extension list |
+| `media_link_syntax` | `<wrap de>{{...}}</wrap>` | Syntax pattern used to identify and adjust media IDs |
+
+DokuWiki's own media-extension restrictions still apply when files are saved.
+
+## Plugin files
+
+### `syntax.php`
+
+Provides the `{{fileimport}}` syntax and displays the FileImport interface on a wiki page.
+
+### `action.php`
+
+Handles upload and import requests, adjusts links in imported page content, saves wiki pages and media files, and records the import result.
+
+### `zipreader.php`
+
+Analyzes the ZIP archive, determines the root directory, maps archive paths to DokuWiki page and media IDs, and filters ignored system files.
+
+### `scripts/script.js`
+
+Provides the client-side behavior for selection controls and the date filter in the preview.
+
+### `conf/default.php` and `conf/metadata.php`
+
+Define the plugin's default configuration values and their metadata.
+
+### `lang/`
+
+Contains language-specific configuration labels and descriptions.
+
+## Security and permissions
+
+FileImport uses DokuWiki's normal page and media-saving functions:
+
+- `saveWikiText()` for wiki pages
+- `media_save()` for media files
+
+DokuWiki's normal permissions and media-extension restrictions therefore remain in effect.
+
+Only import ZIP archives from trusted sources. A ZIP archive can contain many files and may use significant temporary storage and processing time.
 
 ## License
 
-The plugin was developed for use with DokuWiki.
+Please refer to the repository's license file or the license information distributed with the plugin.
 
-Use and modification of the plugin are at your own risk.
