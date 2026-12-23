@@ -1,0 +1,7 @@
+base   fileimport
+author Juergen Schuemmer, ChatGPT
+email  h-j-schuemmer@web.de
+date   2026-08-20
+name   File Import
+desc   Importiert ZIP-Dateien als Wiki-Seiten und Medien
+url    -
