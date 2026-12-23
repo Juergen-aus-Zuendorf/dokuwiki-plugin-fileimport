@@ -1,75 +1,73 @@
 # FileImport
 
-DokuWiki-Plugin zum Importieren von ZIP-Dateien als Wiki-Seiten und Medien.
+DokuWiki plugin for importing ZIP files as wiki pages and media files.
 
-## Voraussetzungen
+## Requirements
 
-* DokuWiki 2025-05-14b „Librarian“ oder kompatible Version
-* PHP mit aktivierter ZIP-Erweiterung (`ZipArchive`)
-* Schreibrechte für den DokuWiki-Datenbereich
+* DokuWiki 2025-05-14b "Librarian" or a compatible version
+* PHP with the ZIP extension enabled (`ZipArchive`)
+* Write permissions for the DokuWiki data directory
 
-## Funktionen
+## Features
 
-Das Plugin importiert Inhalte aus einer ZIP-Datei in einen angegebenen DokuWiki-Namensraum.
+The plugin imports content from a ZIP file into a specified DokuWiki namespace.
 
-Unterstützt werden:
+Supported features include:
 
-* Wiki-Seiten aus `.txt`-Dateien
-* Medien und sonstige unterstützte Dateitypen
-* Unterverzeichnisse innerhalb der ZIP
-* Vorschau vor dem Import
-* Auswahl einzelner Dateien
-* Auswahl aller bzw. keiner Dateien
-* Anzeige von Quelle und Ziel
-* Anzeige des Dateityps
-* Anzeige des vorhandenen Status
-* Erzeugung einer „Neuen Version“ bei vorhandenen Seiten/Medien
-* Filter nach Änderungsdatum
-* Anpassung absoluter Wiki-Links an den neuen Namensraum
-* Anpassung von Include-Plugin-Referenzen
-* Anpassung von Medien-IDs innerhalb einer konfigurierbaren Syntax
-* detaillierte Fehlermeldungen nach dem Import
-* automatische Filterung typischer Betriebssystem-Dateien
+* Wiki pages from `.txt` files
+* Media files and other supported file types
+* Subdirectories within the ZIP archive
+* Preview before importing
+* Selection of individual files
+* Select all / deselect all files
+* Display of source and destination
+* Display of file type
+* Display of existing file status
+* Creation of a "New Version" when pages or media files already exist
+* Filter by modification date
+* Adjustment of absolute wiki links to the new namespace
+* Adjustment of Include plugin references
+* Adjustment of media IDs within a configurable syntax
+* Detailed error messages after importing
+* Automatic filtering of typical operating system files
 
 ## Installation
 
-Das Plugin-Verzeichnis nach
+Copy the plugin directory to:
 
 ```text
 lib/plugins/fileimport/
 ```
 
-kopieren.
+The plugin should then appear in the DokuWiki administration area under the installed plugins.
 
-Danach sollte das Plugin im DokuWiki-Administrationsbereich unter den installierten Plugins erscheinen.
+If changes to the configuration files are not immediately visible, it may be necessary to uninstall and reinstall the plugin so that DokuWiki reloads the plugin metadata.
 
-Falls Änderungen an den Konfigurationsdateien nicht sofort sichtbar werden, kann eine Deinstallation und anschließende Neuinstallation des Plugins erforderlich sein, damit DokuWiki die Plugin-Metadaten neu einliest.
+## Usage
 
-## Verwendung
+The plugin can be opened via the FileImport page.
 
-Das Plugin kann über die FileImport-Seite geöffnet werden.
+First, select a ZIP file. A preview is then generated.
 
-Zunächst wird eine ZIP-Datei ausgewählt. Anschließend wird eine Vorschau erzeugt.
+The preview displays the detected files, including:
 
-Die Vorschau zeigt die gefundenen Dateien mit unter anderem:
-
-* Auswahl
-* Typ
-* Quelle
-* Ziel
-* Aktion
+* Selection
+* Type
+* Source
+* Destination
+* Action
 * Status
-* Änderungsdatum bzw. vorhandene Datei
+* Modification date or existing file
 
-Anschließend können einzelne Dateien ausgewählt oder abgewählt werden.
+Individual files can then be selected or deselected.
 
-Mit **Import starten** wird der eigentliche Import durchgeführt.
+Click **Start Import** to perform the actual import.
 
-## ZIP-Struktur
+## ZIP Structure
 
-Das erste Verzeichnis innerhalb der ZIP bildet den ersten Namensraum des Imports.
+The first directory inside the ZIP archive becomes the first namespace of the import.
 
-Beispiel:
+Example:
 
 ```text
 Anleitungen/
@@ -79,13 +77,13 @@ Anleitungen/
     └── Anleitung.txt
 ```
 
-Bei einem Ziel-Namensraum
+For a target namespace of:
 
 ```text
 technik:import:2026
 ```
 
-entsteht daraus:
+the following namespaces are created:
 
 ```text
 technik:import:2026:Anleitungen:anleitungen-dos
@@ -93,43 +91,43 @@ technik:import:2026:Anleitungen:Maschine1
 technik:import:2026:Anleitungen:Drehmaschine:Anleitung
 ```
 
-Die erste Verzeichnisebene der ZIP wird dabei nicht zusätzlich als Dateiebene übernommen, sondern als erster Import-Namensraum verwendet.
+The first directory level of the ZIP archive is not added as an additional directory level. Instead, it is used as the first import namespace.
 
-## Wiki-Seiten
+## Wiki Pages
 
-Dateien mit der Endung
+Files with the extension:
 
 ```text
 .txt
 ```
 
-werden als Wiki-Seiten importiert.
+are imported as wiki pages.
 
-Beispiel:
+Example:
 
 ```text
 Anleitungen/Maschine1.txt
 ```
 
-wird zu:
+becomes:
 
 ```text
 technik:import:2026:Anleitungen:Maschine1
 ```
 
-## Medien
+## Media Files
 
-Alle Dateien, die nicht als `.txt` erkannt werden, werden als Medien behandelt.
+All files that are not recognized as `.txt` files are treated as media files.
 
-Das Plugin verwendet DokuWiki zur Ermittlung von Dateiendung und MIME-Typ und übergibt die Datei anschließend an `media_save()`.
+The plugin uses DokuWiki to determine the file extension and MIME type and then passes the file to `media_save()`.
 
-Dadurch werden die normalen DokuWiki-Regeln für Medien berücksichtigt.
+This ensures that the standard DokuWiki rules for media files are applied.
 
-## Automatische Dateifilterung
+## Automatic File Filtering
 
-Bestimmte Dateien werden bereits bei der ZIP-Analyse automatisch ignoriert.
+Certain files are automatically ignored during ZIP analysis.
 
-Dazu gehören typische System- und Metadateien:
+These include typical system and metadata files:
 
 ```text
 desktop.ini
@@ -138,55 +136,55 @@ ehthumbs.db
 .DS_Store
 ```
 
-Außerdem werden macOS-Metadateien wie
+macOS metadata files such as:
 
 ```text
-._datei.pdf
+._file.pdf
 ```
 
-ignoriert.
+are also ignored.
 
-Das komplette Verzeichnis
+The entire directory:
 
 ```text
 __MACOSX/
 ```
 
-wird ebenfalls ignoriert.
+is ignored as well.
 
-Diese Dateien erscheinen dadurch nicht in der Vorschau und erzeugen keine Importfehler.
+These files therefore do not appear in the preview and do not generate import errors.
 
-## Anpassung von Wiki-Links
+## Adjusting Wiki Links
 
-Beim Import werden absolute Wiki-Links an den neuen Ziel-Namensraum angepasst.
+During import, absolute wiki links are adjusted to the new target namespace.
 
-Beispiel:
+Example:
 
 ```text
 [[technik:maschinen:drehmaschine]]
 ```
 
-bei einem Ziel-Namensraum
+with the target namespace:
 
 ```text
 technik:import:2026
 ```
 
-wird zu:
+becomes:
 
 ```text
 [[technik:import:2026:technik:maschinen:drehmaschine]]
 ```
 
-Auch die Schreibweise mit führendem Doppelpunkt wird unterstützt:
+The notation with a leading colon is also supported:
 
 ```text
 [[:technik:maschinen:drehmaschine]]
 ```
 
-Relative Links werden dagegen nicht verändert.
+Relative links, however, are not modified.
 
-Nicht verändert werden beispielsweise:
+For example, the following links remain unchanged:
 
 ```text
 [[drehmaschine]]
@@ -194,13 +192,13 @@ Nicht verändert werden beispielsweise:
 [[..:maschinen:drehmaschine]]
 ```
 
-Damit bleiben lokale und relative Verweise erhalten.
+This ensures that local and relative references are preserved.
 
-## Include-Plugin
+## Include Plugin
 
-Auch Referenzen des DokuWiki Include-Plugins werden angepasst.
+References used by the DokuWiki Include plugin are also adjusted.
 
-Unterstützt werden beispielsweise:
+For example, the following syntax is supported:
 
 ```text
 {{page>technik:foo}}
@@ -209,100 +207,100 @@ Unterstützt werden beispielsweise:
 {{section>:technik:foo}}
 ```
 
-Optionen bleiben erhalten:
+Options are preserved:
 
 ```text
 {{page>technik:foo&noheader}}
 {{section>technik:foo#abschnitt}}
 ```
 
-Relative Referenzen werden nicht verändert.
+Relative references are not modified.
 
-## Medien-Link-Syntax
+## Media Link Syntax
 
-Die Syntax für Medien-Links kann über die DokuWiki-Konfiguration festgelegt werden.
+The syntax used for media links can be defined through the DokuWiki configuration.
 
-Standardwert:
+Default value:
 
 ```text
 <wrap de>{{...}}</wrap>
 ```
 
-Der Platzhalter
+The placeholder:
 
 ```text
 ...
 ```
 
-steht für die Media-ID.
+represents the media ID.
 
-Beispiel:
+Example:
 
 ```text
 <wrap de>{{technik:maschinen:drehmaschine.jpg}}</wrap>
 ```
 
-wird beim Import in den entsprechenden Ziel-Namensraum angepasst.
+is adjusted to the corresponding target namespace during import.
 
-Die Einstellung befindet sich im DokuWiki-Konfigurationsmanager unter:
+The setting can be found in the DokuWiki Configuration Manager under:
 
 ```text
 plugin»fileimport»media_link_syntax
 ```
 
-Beispiel:
+Example:
 
 ```text
 <wrap de>{{...}}</wrap>
 ```
 
-Medien-IDs außerhalb dieser konfigurierten Syntax werden nicht verändert.
+Media IDs outside this configured syntax are not modified.
 
-## Datumsfilter
+## Date Filter
 
-In der Vorschau kann ein Datum angegeben werden, bis zu dem Änderungen abgewählt werden sollen.
+The preview allows you to specify a date. Files can then be deselected based on this date.
 
-Dateien, deren vorhandener Zeitstempel nach dem angegebenen Datum liegt, werden entsprechend abgewählt.
+Files whose existing timestamp is later than the specified date are automatically deselected.
 
-Der angezeigte Zeitstempel bezieht sich auf die vorhandene Datei im DokuWiki-Dateisystem.
+The displayed timestamp refers to the existing file in the DokuWiki file system.
 
-## Fehlerbehandlung
+## Error Handling
 
-Während des Imports werden Fehler einzeln erfasst.
+Errors are recorded individually during the import process.
 
-Für jeden Fehler werden gespeichert:
+The following information is stored for each error:
 
-* Typ
-* Quelldatei innerhalb der ZIP
-* Zielseite bzw. Ziel-Media-ID
-* konkrete Fehlermeldung
+* Type
+* Source file within the ZIP archive
+* Target page or target media ID
+* Specific error message
 
-Beispiel:
+Example:
 
 ```text
-FileImport-Fehler [Medium]:
+FileImport Error [Media]:
 playground/david/bild.jpg
 → en:playground:david:bild.jpg
 –
-Hochladen verweigert. Diese Dateiendung ist nicht erlaubt.
+Upload denied. This file extension is not allowed.
 ```
 
-Zusätzlich wird nach dem Import eine Zusammenfassung angezeigt:
+A summary is also displayed after the import:
 
 ```text
-Import abgeschlossen mit 1 Fehler(n).
-1 Seite(n) und 0 Medium/Medien wurden importiert.
+Import completed with 1 error(s).
+1 page(s) and 0 media file(s) were imported.
 ```
 
-Die vollständigen Ergebnisdaten werden unter der jeweiligen Import-ID gespeichert:
+The complete result data is stored under the corresponding import ID:
 
 ```text
 data/meta/fileimport/<import-id>/result.json
 ```
 
-## Importergebnis
+## Import Result
 
-Das Ergebnis enthält unter anderem:
+The result contains, among other things:
 
 ```json
 {
@@ -314,28 +312,26 @@ Das Ergebnis enthält unter anderem:
     "errors": 1,
     "error_list": [
         {
-            "type": "Medium",
+            "type": "Media",
             "source": "bilder/bild.jpg",
             "target": "ziel:bilder:bild.jpg",
-            "error": "Hochladen verweigert. Diese Dateiendung ist nicht erlaubt."
+            "error": "Upload denied. This file extension is not allowed."
         }
     ]
 }
 ```
 
-Dadurch kann später nachvollzogen werden, welche Dateien einen Fehler verursacht haben.
+This makes it possible to identify which files caused errors at a later time.
 
-## Importdaten
+## Import Data
 
-Für einen laufenden Import werden temporäre Daten unter
+Temporary data for an ongoing import is stored under:
 
 ```text
 data/meta/fileimport/<import-id>/
 ```
 
-gespeichert.
-
-Dort befinden sich insbesondere:
+This directory contains, in particular:
 
 ```text
 import.zip
@@ -343,38 +339,38 @@ preview.json
 result.json
 ```
 
-`preview.json` enthält die Daten der Importvorschau.
+`preview.json` contains the data for the import preview.
 
-`result.json` enthält das Ergebnis des durchgeführten Imports einschließlich der Fehlerliste.
+`result.json` contains the result of the completed import, including the error list.
 
-## Unterstützte Dateiendungen
+## Supported File Extensions
 
-Die erlaubten Dateiendungen werden über die Plugin-Konfiguration festgelegt.
+Allowed file extensions are defined through the plugin configuration.
 
-Standardmäßig:
+Default values:
 
 ```text
 txt,md,pdf,jpg,jpeg,png,gif,docx,xlsx
 ```
 
-Die Konfiguration befindet sich unter:
+The configuration can be found under:
 
 ```text
 plugin»fileimport»extensions
 ```
 
-## Konfiguration
+## Configuration
 
-Wichtige Einstellungen:
+Important settings:
 
-| Einstellung         | Bedeutung                                          |
-| ------------------- | -------------------------------------------------- |
-| `maxfilesize`       | Maximale Größe der ZIP-Datei                       |
-| `batchsize`         | Batch-Größe für Verarbeitungsschritte              |
-| `extensions`        | Erlaubte Dateiendungen                             |
-| `media_link_syntax` | Syntax, innerhalb derer Media-IDs angepasst werden |
+| Setting             | Description                                      |
+| ------------------- | ------------------------------------------------ |
+| `maxfilesize`       | Maximum ZIP file size                            |
+| `batchsize`         | Batch size for processing steps                  |
+| `extensions`        | Allowed file extensions                          |
+| `media_link_syntax` | Syntax within which media IDs are adjusted       |
 
-Beispiel:
+Example:
 
 ```php
 $conf['maxfilesize'] = 1024 * 1024 * 1024;
@@ -385,9 +381,9 @@ $conf['media_link_syntax'] =
     '<wrap de>{{...}}</wrap>';
 ```
 
-## Plugin-Dateien
+## Plugin Files
 
-Die wesentlichen Dateien des Plugins sind:
+The main plugin files are:
 
 ```text
 fileimport/
@@ -405,8 +401,8 @@ fileimport/
     └── script.js
 ```
 
-## Lizenz
+## License
 
-Das Plugin wurde für den Einsatz mit DokuWiki entwickelt.
+The plugin was developed for use with DokuWiki.
 
-Die Verwendung und Anpassung des Plugins erfolgt auf eigene Verantwortung.
+Use and modification of the plugin are at your own risk.
