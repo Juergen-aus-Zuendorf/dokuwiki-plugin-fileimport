@@ -1,6 +1,6 @@
-# FileImport
+# DokuWiki FileImport Plugin
 
-DokuWiki plugin for importing ZIP files as wiki pages and media files.
+The **[fileimport plugin](https://www.dokuwiki.org/plugin:fileimport)**  importing ZIP files as wiki pages and media files.
 
 ## Requirements
 
